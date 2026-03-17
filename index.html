@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lohang Vuzel — Web Designer & Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030308;
+    --surface: rgba(255,255,255,0.03);
+    --border: rgba(255,255,255,0.07);
+    --accent: #5b7fff;
+    --accent2: #a259ff;
+    --accent3: #00e5ff;
+    --text: #f0f0f8;
+    --muted: rgba(240,240,248,0.45);
+    --glow: 0 0 60px rgba(91,127,255,0.18);
+    --radius: 20px;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(91,127,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease-out, width 0.25s, height 0.25s, opacity 0.2s;
+  }
+  body:hover #cursor-ring { opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 22px 6vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    background: rgba(3,3,8,0.6);
+    transition: background 0.3s;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.4rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 9px 22px;
+    border: 1px solid var(--accent);
+    border-radius: 50px;
+    color: var(--accent) !important;
+    font-size: 0.85rem;
+    transition: background 0.25s, color 0.25s !important;
+  }
+  .nav-cta:hover { background: var(--accent); color: #fff !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* HAMBURGER */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 101; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(3,3,8,0.97);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #three-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 6vw;
+    max-width: 900px;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border: 1px solid rgba(91,127,255,0.35);
+    border-radius: 50px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    background: rgba(91,127,255,0.07);
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3.2rem, 8vw, 7.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+  .hero-name .line1 { display: block; color: var(--text); }
+  .hero-name .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-title {
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+  .hero-sub {
+    font-size: clamp(0.88rem, 1.5vw, 1.05rem);
+    color: rgba(240,240,248,0.35);
+    max-width: 540px;
+    margin: 0 auto 44px;
+    line-height: 1.7;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 0.4s ease both;
+  }
+  .btn-primary {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 0 30px rgba(91,127,255,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 40px rgba(91,127,255,0.45);
+  }
+  .btn-outline {
+    padding: 14px 36px;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    background: rgba(91,127,255,0.08);
+    transform: translateY(-3px);
+  }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: fadeUp 1.2s 0.8s ease both;
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* SECTION STYLES */
+  section { padding: 120px 6vw; }
+
+  .section-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+  }
+  .section-title span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ABOUT */
+  #about { max-width: 1200px; margin: 0 auto; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .about-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 20px;
+    box-shadow: 0 0 30px rgba(91,127,255,0.4);
+  }
+  .about-card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .about-card-role {
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin-bottom: 24px;
+    letter-spacing: 0.04em;
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .stat-item {
+    background: rgba(91,127,255,0.06);
+    border: 1px solid rgba(91,127,255,0.12);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .about-text {
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: rgba(240,240,248,0.7);
+    margin-bottom: 28px;
+  }
+  .skills-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .skill-tag {
+    padding: 7px 16px;
+    background: rgba(91,127,255,0.08);
+    border: 1px solid rgba(91,127,255,0.2);
+    border-radius: 50px;
+    font-size: 0.82rem;
+    color: var(--accent);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .skill-tag:hover {
+    background: rgba(91,127,255,0.18);
+    transform: translateY(-2px);
+  }
+  .glow-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    opacity: 0.5;
+    z-index: 0;
+  }
+
+  /* SERVICES */
+  #services {
+    background: linear-gradient(180deg, transparent 0%, rgba(91,127,255,0.03) 50%, transparent 100%);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .services-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+    backdrop-filter: blur(10px);
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(91,127,255,0.07) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    border-radius: inherit;
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(91,127,255,0.3);
+    box-shadow: 0 20px 60px rgba(91,127,255,0.12);
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: rgba(91,127,255,0.1);
+    line-height: 1;
+    margin-bottom: 20px;
+    transition: color 0.3s;
+  }
+  .service-card:hover .service-num { color: rgba(91,127,255,0.25); }
+  .service-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(91,127,255,0.15), rgba(162,89,255,0.15));
+    border: 1px solid rgba(91,127,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    font-size: 1.4rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .service-card:hover .service-icon {
+    transform: scale(1.1) rotate(-5deg);
+    box-shadow: 0 0 20px rgba(91,127,255,0.3);
+  }
+  .service-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .service-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .service-arrow {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+  .service-card:hover .service-arrow {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    transform: rotate(45deg);
+  }
+
+  /* PROJECTS */
+  #projects { max-width: 1200px; margin: 0 auto; }
+  .projects-header { margin-bottom: 56px; }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+  }
+  .proj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.25,0.8,0.25,1), box-shadow 0.4s;
+    backdrop-filter: blur(10px);
+  }
+  .proj-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.5);
+  }
+  .proj-card:nth-child(1) { grid-column: span 7; }
+  .proj-card:nth-child(2) { grid-column: span 5; }
+  .proj-card:nth-child(3) { grid-column: span 4; }
+  .proj-card:nth-child(4) { grid-column: span 4; }
+  .proj-card:nth-child(5) { grid-column: span 4; }
+  .proj-img {
+    width: 100%;
+    height: 240px;
+    position: relative;
+    overflow: hidden;
+  }
+  .proj-card:nth-child(1) .proj-img { height: 280px; }
+  .proj-img-fill {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.5s cubic-bezier(0.25,0.8,0.25,1);
+  }
+  .proj-card:hover .proj-img-fill { transform: scale(1.06); }
+  .proj-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(3,3,8,0.9) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    display: flex;
+    align-items: flex-end;
+    padding: 24px;
+  }
+  .proj-card:hover .proj-overlay { opacity: 1; }
+  .proj-link-btn {
+    padding: 10px 22px;
+    background: rgba(91,127,255,0.9);
+    border-radius: 50px;
+    color: #fff;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(10px);
+    transform: translateY(12px);
+    transition: transform 0.3s 0.05s;
+  }
+  .proj-card:hover .proj-link-btn { transform: translateY(0); }
+  .proj-info { padding: 22px 24px; }
+  .proj-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .proj-tag {
+    padding: 3px 11px;
+    background: rgba(91,127,255,0.1);
+    border: 1px solid rgba(91,127,255,0.2);
+    border-radius: 50px;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .proj-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .proj-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* CONTACT */
+  #contact {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .contact-glow {
+    position: relative;
+    padding: 72px 60px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+  }
+  .contact-glow::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(91,127,255,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .contact-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-bottom: 16px;
+  }
+  .contact-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 50px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+  .contact-link:hover {
+    background: rgba(91,127,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(91,127,255,0.15);
+  }
+  .contact-link .icon { font-size: 1rem; }
+  .contact-email-big {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.25s;
+  }
+  .contact-email-big:hover { opacity: 0.8; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 6vw;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .footer-copy { font-size: 0.82rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.5; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.25,0.8,0.25,1), transform 0.8s cubic-bezier(0.25,0.8,0.25,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* GRADIENT DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 6vw;
+    max-width: calc(100% - 12vw);
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    padding: 32px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .marquee-inner {
+    display: inline-flex;
+    gap: 50px;
+    animation: marqueeAnim 20s linear infinite;
+  }
+  .marquee-inner span {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .marquee-inner span.highlight { color: var(--accent); }
+  @keyframes marqueeAnim {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .proj-card:nth-child(n) { grid-column: span 12; }
+    .contact-glow { padding: 48px 28px; }
+    nav { padding: 18px 5vw; }
+    section { padding: 80px 5vw; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+
+  /* PROJECT BACKGROUND PATTERNS */
+  .proj-bg-1 { background: linear-gradient(135deg, #0d1126 0%, #1a0a2e 100%); }
+  .proj-bg-2 { background: linear-gradient(135deg, #0a1a0f 0%, #0d2310 100%); }
+  .proj-bg-3 { background: linear-gradient(135deg, #1a0a0a 0%, #2d1010 100%); }
+  .proj-bg-4 { background: linear-gradient(135deg, #0a0f1a 0%, #101a2d 100%); }
+  .proj-bg-5 { background: linear-gradient(135deg, #1a1a0a 0%, #2d2d10 100%); }
+  .proj-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#projects" onclick="closeMobile()">Projects</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LV.</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact" class="nav-cta">Let's Talk</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Available for work</div>
+    <h1 class="hero-name">
+      <span class="line1">Lohang</span>
+      <span class="line2">Vuzel</span>
+    </h1>
+    <p class="hero-title">Web Designer &amp; Developer</p>
+    <p class="hero-sub">I create modern, premium and responsive websites for businesses</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View My Work</a>
+      <a href="#contact" class="btn-outline">Get In Touch</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span>Web Design</span><span class="highlight">✦</span>
+    <span>UI/UX</span><span class="highlight">✦</span>
+    <span>Frontend Dev</span><span class="highlight">✦</span>
+    <span>Responsive Design</span><span class="highlight">✦</span>
+    <span>Animations</span><span class="highlight">✦</span>
+    <span>E-commerce</span><span class="highlight">✦</span>
+    <span>Landing Pages</span><span class="highlight">✦</span>
+    <span>Web Design</span><span class="highlight">✦</span>
+    <span>UI/UX</span><span class="highlight">✦</span>
+    <span>Frontend Dev</span><span class="highlight">✦</span>
+    <span>Responsive Design</span><span class="highlight">✦</span>
+    <span>Animations</span><span class="highlight">✦</span>
+    <span>E-commerce</span><span class="highlight">✦</span>
+    <span>Landing Pages</span><span class="highlight">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-card">
+        <div style="position:absolute;top:40px;right:40px;width:180px;height:180px;background:radial-gradient(circle,rgba(91,127,255,0.2),transparent 70%);border-radius:50%;animation:float 4s ease-in-out infinite;"></div>
+        <div class="about-avatar">LV</div>
+        <div class="about-card-name">Lohang Vuzel</div>
+        <div class="about-card-role">Web Designer &amp; Developer</div>
+        <div style="width:100%;height:1px;background:var(--border);margin:20px 0;"></div>
+        <div class="about-stats">
+          <div class="stat-item">
+            <div class="stat-num">50+</div>
+            <div class="stat-label">Projects Done</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">3+</div>
+            <div class="stat-label">Years Exp.</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">30+</div>
+            <div class="stat-label">Happy Clients</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">5★</div>
+            <div class="stat-label">Avg. Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="section-tag">About Me</div>
+      <h2 class="section-title">Crafting Digital <span>Experiences</span></h2>
+      <p class="about-text">
+        I am a web designer who builds modern, responsive and premium looking websites for small businesses, brands and startups. I focus on clean design, smooth animation and professional UI that helps businesses stand out in the digital world.
+      </p>
+      <p class="about-text">
+        Every project is crafted with precision — from pixel-perfect layouts to buttery-smooth interactions that create memorable experiences for users.
+      </p>
+      <div class="skills-wrap">
+        <span class="skill-tag">HTML &amp; CSS</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">Three.js</span>
+        <span class="skill-tag">GSAP</span>
+        <span class="skill-tag">Figma</span>
+        <span class="skill-tag">Responsive Design</span>
+        <span class="skill-tag">UI/UX</span>
+        <span class="skill-tag">Performance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-tag reveal">What I Do</div>
+      <h2 class="section-title reveal reveal-delay-1">Premium <span>Services</span></h2>
+    </div>
+    <a href="#contact" class="btn-outline reveal reveal-delay-2" style="white-space:nowrap;">Start a Project →</a>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">🖥️</div>
+      <div class="service-name">Business Website Design</div>
+      <p class="service-desc">Professional, high-converting websites designed to elevate your brand and drive real business results.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon">✦</div>
+      <div class="service-name">Portfolio Website</div>
+      <p class="service-desc">Stunning portfolio sites that showcase your work with cinematic animations and premium aesthetics.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-icon">⚡</div>
+      <div class="service-name">Landing Page Design</div>
+      <p class="service-desc">High-performance landing pages engineered to convert visitors into customers with compelling design.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <div class="service-icon">🛍️</div>
+      <div class="service-name">Ecommerce UI</div>
+      <p class="service-desc">Beautiful ecommerce interfaces that build trust and make the buying experience effortless and enjoyable.</p>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <div class="service-num">05</div>
+      <div class="service-icon">🔄</div>
+      <div class="service-name">Website Redesign</div>
+      <p class="service-desc">Transform outdated websites into modern, premium digital experiences that reflect your brand's true value.</p>
+      <div class="service-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="projects-header">
+    <div class="section-tag reveal">Selected Work</div>
+    <h2 class="section-title reveal reveal-delay-1">Recent <span>Projects</span></h2>
+  </div>
+  <div class="projects-grid">
+    <!-- Project 1 -->
+    <div class="proj-card reveal">
+      <div class="proj-img">
+        <div class="proj-img-fill proj-bg-1">
+          <svg class="proj-pattern" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g1" cx="30%" cy="40%">
+                <stop offset="0%" stop-color="#5b7fff" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect fill="url(#g1)" width="600" height="280"/>
+            <circle cx="480" cy="60" r="120" fill="none" stroke="#5b7fff" stroke-width="0.5" opacity="0.4"/>
+            <circle cx="480" cy="60" r="80" fill="none" stroke="#5b7fff" stroke-width="0.5" opacity="0.3"/>
+            <circle cx="480" cy="60" r="40" fill="none" stroke="#5b7fff" stroke-width="0.5" opacity="0.2"/>
+            <text x="40" y="80" font-family="sans-serif" font-size="48" font-weight="bold" fill="white" opacity="0.15">LUXE</text>
+            <text x="40" y="120" font-family="sans-serif" font-size="48" font-weight="bold" fill="white" opacity="0.15">BRAND</text>
+            <line x1="0" y1="200" x2="600" y2="200" stroke="#5b7fff" stroke-width="0.5" opacity="0.3"/>
+            <text x="40" y="240" font-family="sans-serif" font-size="12" fill="#5b7fff" opacity="0.7">luxebrand.com</text>
+            <rect x="40" y="250" width="120" height="2" fill="#5b7fff" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="proj-overlay">
+          <span class="proj-link-btn">View Project ↗</span>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Branding</span>
+          <span class="proj-tag">Web Design</span>
+        </div>
+        <div class="proj-title">Luxe Brand Identity Website</div>
+        <div class="proj-desc">Premium brand identity site with cinematic scroll animations and glassmorphism UI elements.</div>
+      </div>
+    </div>
+    <!-- Project 2 -->
+    <div class="proj-card reveal reveal-delay-1">
+      <div class="proj-img">
+        <div class="proj-img-fill proj-bg-2">
+          <svg class="proj-pattern" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g2" cx="60%" cy="30%">
+                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect fill="url(#g2)" width="400" height="240"/>
+            <rect x="30" y="30" width="120" height="80" rx="8" fill="none" stroke="#00e5ff" stroke-width="0.7" opacity="0.4"/>
+            <rect x="40" y="40" width="100" height="60" rx="6" fill="rgba(0,229,255,0.07)"/>
+            <circle cx="90" cy="70" r="20" fill="none" stroke="#00e5ff" stroke-width="0.6" opacity="0.6"/>
+            <text x="30" y="160" font-family="sans-serif" font-size="28" font-weight="bold" fill="white" opacity="0.15">STORE</text>
+            <rect x="30" y="170" width="80" height="8" rx="4" fill="#00e5ff" opacity="0.3"/>
+            <rect x="30" y="185" width="140" height="6" rx="3" fill="white" opacity="0.1"/>
+          </svg>
+        </div>
+        <div class="proj-overlay">
+          <span class="proj-link-btn">View Project ↗</span>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Ecommerce</span>
+          <span class="proj-tag">UI/UX</span>
+        </div>
+        <div class="proj-title">Minimal Shop UI</div>
+        <div class="proj-desc">Clean, conversion-focused ecommerce UI design with micro-animations.</div>
+      </div>
+    </div>
+    <!-- Project 3 -->
+    <div class="proj-card reveal reveal-delay-2">
+      <div class="proj-img">
+        <div class="proj-img-fill proj-bg-3">
+          <svg class="proj-pattern" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g3" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect fill="url(#g3)" width="320" height="240"/>
+            <polygon points="160,30 240,100 200,180 120,180 80,100" fill="none" stroke="#ff6b6b" stroke-width="0.7" opacity="0.4"/>
+            <text x="110" y="125" font-family="sans-serif" font-size="22" font-weight="bold" fill="white" opacity="0.2">PORT</text>
+            <circle cx="160" cy="115" r="50" fill="none" stroke="#ff6b6b" stroke-width="0.4" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="proj-overlay">
+          <span class="proj-link-btn">View Project ↗</span>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Portfolio</span>
+        </div>
+        <div class="proj-title">Creative Portfolio</div>
+        <div class="proj-desc">Bold portfolio site with 3D effects and dark cinematics.</div>
+      </div>
+    </div>
+    <!-- Project 4 -->
+    <div class="proj-card reveal reveal-delay-3">
+      <div class="proj-img">
+        <div class="proj-img-fill proj-bg-4">
+          <svg class="proj-pattern" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g4" cx="40%" cy="60%">
+                <stop offset="0%" stop-color="#a259ff" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect fill="url(#g4)" width="320" height="240"/>
+            <rect x="20" y="20" width="280" height="160" rx="10" fill="none" stroke="#a259ff" stroke-width="0.6" opacity="0.4"/>
+            <rect x="30" y="30" width="80" height="8" rx="4" fill="#a259ff" opacity="0.4"/>
+            <rect x="30" y="50" width="140" height="6" rx="3" fill="white" opacity="0.1"/>
+            <rect x="30" y="65" width="110" height="6" rx="3" fill="white" opacity="0.07"/>
+            <rect x="30" y="100" width="100" height="40" rx="6" fill="rgba(162,89,255,0.1)" stroke="#a259ff" stroke-width="0.5" opacity="0.5"/>
+            <text x="45" y="125" font-family="sans-serif" font-size="11" fill="#a259ff" opacity="0.8">LAUNCH →</text>
+          </svg>
+        </div>
+        <div class="proj-overlay">
+          <span class="proj-link-btn">View Project ↗</span>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Landing Page</span>
+        </div>
+        <div class="proj-title">SaaS Launch Page</div>
+        <div class="proj-desc">High-converting SaaS landing page built for maximum impact.</div>
+      </div>
+    </div>
+    <!-- Project 5 -->
+    <div class="proj-card reveal reveal-delay-4">
+      <div class="proj-img">
+        <div class="proj-img-fill proj-bg-5">
+          <svg class="proj-pattern" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g5" cx="70%" cy="30%">
+                <stop offset="0%" stop-color="#ffd700" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect fill="url(#g5)" width="320" height="240"/>
+            <circle cx="240" cy="60" r="60" fill="none" stroke="#ffd700" stroke-width="0.5" opacity="0.4"/>
+            <circle cx="240" cy="60" r="35" fill="none" stroke="#ffd700" stroke-width="0.5" opacity="0.3"/>
+            <text x="30" y="160" font-family="sans-serif" font-size="26" font-weight="bold" fill="white" opacity="0.15">BUSINESS</text>
+            <rect x="30" y="170" width="100" height="2" fill="#ffd700" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="proj-overlay">
+          <span class="proj-link-btn">View Project ↗</span>
+        </div>
+      </div>
+      <div class="proj-info">
+        <div class="proj-tags">
+          <span class="proj-tag">Business</span>
+          <span class="proj-tag">Redesign</span>
+        </div>
+        <div class="proj-title">Business Redesign</div>
+        <div class="proj-desc">Full redesign transforming an outdated site into a premium digital presence.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-glow reveal">
+    <div class="section-tag" style="justify-content:center;">Get In Touch</div>
+    <h2 class="contact-title">Let's Build <span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Something</span> Amazing</h2>
+    <p class="contact-sub">Have a project in mind? Let's create a premium digital experience together.</p>
+    <div class="contact-links">
+      <a href="mailto:lohangvuzel@gmail.com" class="contact-link">
+        <span class="icon">✉️</span> lohangvuzel@gmail.com
+      </a>
+      <a href="tel:6009094996" class="contact-link">
+        <span class="icon">📞</span> 6009094996
+      </a>
+      <a href="https://instagram.com/pvezu63" target="_blank" class="contact-link">
+        <span class="icon">📸</span> @pvezu63
+      </a>
+    </div>
+    <a href="mailto:lohangvuzel@gmail.com" class="contact-email-big">lohangvuzel@gmail.com</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LV.</div>
+  <div class="footer-copy">© 2024 Lohang Vuzel Portfolio. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#hero">Home</a>
+    <a href="#about">About</a>
+    <a href="#projects">Work</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+(function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+document.querySelectorAll('a, button, .service-card, .proj-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '18px';
+    cursor.style.height = '18px';
+    ring.style.width = '56px';
+    ring.style.height = '56px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '10px';
+    cursor.style.height = '10px';
+    ring.style.width = '36px';
+    ring.style.height = '36px';
+  });
+});
+
+// ===== MOBILE NAV =====
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => io.observe(el));
+
+// ===== THREE.JS GALAXY BACKGROUND =====
+(function initThree() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 3;
+
+  // GALAXY PARTICLES
+  const particleCount = 4000;
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const sizes = new Float32Array(particleCount);
+
+  const colorPalette = [
+    new THREE.Color('#5b7fff'),
+    new THREE.Color('#a259ff'),
+    new THREE.Color('#00e5ff'),
+    new THREE.Color('#ffffff'),
+  ];
+
+  for (let i = 0; i < particleCount; i++) {
+    const i3 = i * 3;
+    // Spiral galaxy distribution
+    const arm = Math.floor(Math.random() * 3);
+    const angle = (arm / 3) * Math.PI * 2;
+    const radius = Math.pow(Math.random(), 0.5) * 6;
+    const spiral = radius * 0.7;
+    const scatter = (Math.random() - 0.5) * 0.8;
+
+    positions[i3]     = Math.cos(angle + spiral) * radius + scatter;
+    positions[i3 + 1] = (Math.random() - 0.5) * 0.5;
+    positions[i3 + 2] = Math.sin(angle + spiral) * radius + scatter;
+
+    const c = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+    colors[i3]     = c.r;
+    colors[i3 + 1] = c.g;
+    colors[i3 + 2] = c.b;
+
+    sizes[i] = Math.random() * 3 + 0.5;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.012,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    sizeAttenuation: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+
+  const particles = new THREE.Points(geo, mat);
+  scene.add(particles);
+
+  // FLOATING GEOMETRIC SHAPES
+  const shapes = [];
+  const shapeGeos = [
+    new THREE.IcosahedronGeometry(0.18, 0),
+    new THREE.OctahedronGeometry(0.15, 0),
+    new THREE.TetrahedronGeometry(0.14, 0),
+  ];
+
+  for (let i = 0; i < 8; i++) {
+    const geo = shapeGeos[i % 3];
+    const mat = new THREE.MeshBasicMaterial({
+      color: i % 3 === 0 ? 0x5b7fff : i % 3 === 1 ? 0xa259ff : 0x00e5ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.15,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(
+      (Math.random() - 0.5) * 8,
+      (Math.random() - 0.5) * 4,
+      (Math.random() - 0.5) * 4 - 1
+    );
+    mesh.userData = {
+      rotX: (Math.random() - 0.5) * 0.005,
+      rotY: (Math.random() - 0.5) * 0.007,
+      floatSpeed: Math.random() * 0.004 + 0.002,
+      floatOffset: Math.random() * Math.PI * 2,
+    };
+    scene.add(mesh);
+    shapes.push(mesh);
+  }
+
+  // NEBULA PLANES (glowing blobs)
+  const nebulaGeo = new THREE.PlaneGeometry(4, 4);
+  const nebulaColors = [0x5b7fff, 0xa259ff, 0x00e5ff];
+  for (let i = 0; i < 3; i++) {
+    const nebMat = new THREE.MeshBasicMaterial({
+      color: nebulaColors[i],
+      transparent: true,
+      opacity: 0.025,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const neb = new THREE.Mesh(nebulaGeo, nebMat);
+    neb.position.set((i - 1) * 2.5, (Math.random() - 0.5) * 1.5, -2);
+    scene.add(neb);
+  }
+
+  // MOUSE PARALLAX
+  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  document.addEventListener('mousemove', e => {
+    targetX = (e.clientX / window.innerWidth - 0.5) * 0.4;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 0.2;
+  });
+
+  // RESIZE
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ANIMATE
+  let time = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    time += 0.004;
+
+    // Smooth mouse follow
+    currentX += (targetX - currentX) * 0.04;
+    currentY += (targetY - currentY) * 0.04;
+
+    // Rotate galaxy
+    particles.rotation.y = time * 0.06 + currentX * 0.5;
+    particles.rotation.x = currentY * 0.3;
+
+    // Animate shapes
+    shapes.forEach(s => {
+      s.rotation.x += s.userData.rotX;
+      s.rotation.y += s.userData.rotY;
+      s.position.y += Math.sin(time * s.userData.floatSpeed * 60 + s.userData.floatOffset) * 0.0015;
+    });
+
+    // Breathe particles
+    mat.opacity = 0.7 + Math.sin(time * 0.8) * 0.1;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===== NAV ACTIVE STATE =====
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--text)' : '';
+  });
+});
+</script>
+</body>
+</html>
